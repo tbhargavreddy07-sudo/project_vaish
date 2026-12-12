@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Make Vaish Happy</title>
     
     <!-- Pinterest aesthetic editorial serif font -->
@@ -11,30 +11,38 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
 
     <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto; /* Allows subtle vertical scrolling on mobile */
+            -webkit-overflow-scrolling: touch;
+        }
+
         body {
             background-image: url("bgimg.jpg");
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-            min-height: 100vh;
-            margin: 0;
-            overflow: hidden;
 
-            /* Bottom-center horizontal dock */
+            /* 108dvh gives a slight, natural scroll range while fitting mobile browser bars */
+            min-height: 108dvh;
+
+            /* Position buttons in the lower-middle zone above the phone's bottom bar */
             display: flex;
             flex-direction: row;
             justify-content: center;
             align-items: flex-end;
-            gap: 12px;
-            padding: 20px 12px 32px;
+            gap: 14px;
+            padding: 20px 12px calc(15dvh + env(safe-area-inset-bottom));
             box-sizing: border-box;
         }
 
         /* Pinterest-vibey dark espresso brown aesthetic title */
         .title-wrap {
             position: fixed;
-            top: 14vh;
+            top: 13dvh;
             left: 50%;
             transform: translateX(-50%);
             z-index: 5;
@@ -57,7 +65,7 @@
                 0 2px 4px rgba(43, 23, 14, 0.18);
         }
 
-        /* Water-clear crystal glass buttons with snappy tactile response */
+        /* Water-clear crystal glass buttons */
         a {
             position: relative;
             z-index: 10;
@@ -84,7 +92,6 @@
             transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
         }
 
-        /* Immediate tactile pop when tapped */
         a.tapped {
             transform: scale(0.86);
             box-shadow: 
@@ -131,7 +138,6 @@
     </style>
 </head>
 <body>
-    <!-- Replace "music.mp3" with your exact ring/sound filename -->
     <audio id="ring-sound" src="finalboom.mp3" preload="auto"></audio>
 
     <div class="title-wrap">
@@ -150,13 +156,11 @@
         function playResponsiveRing() {
             if (!baseSound) return;
 
-            // Stop any active ring cleanly without race conditions
             if (currentRing) {
                 currentRing.pause();
                 currentRing.src = "";
             }
 
-            // Create a fresh clone so rapid taps never stall or get silenced on mobile
             const sound = baseSound.cloneNode();
             sound.currentTime = 0;
             currentRing = sound;
@@ -167,7 +171,6 @@
         }
 
         document.querySelectorAll('a').forEach(button => {
-            // Instant press-down squish on finger touch
             button.addEventListener('pointerdown', () => {
                 button.classList.add('tapped');
             });
@@ -180,7 +183,6 @@
                 button.classList.remove('tapped');
             });
 
-            // 'click' with touch-action: manipulation has zero 300ms delay AND unlocks mobile audio reliably
             button.addEventListener('click', (e) => {
                 e.preventDefault();
                 button.classList.remove('tapped');
@@ -257,5 +259,3 @@
     </script>
 </body>
 </html>
-
-
