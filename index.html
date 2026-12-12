@@ -11,38 +11,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
 
     <style>
-        html, body {
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
             margin: 0;
             padding: 0;
-            overflow-x: hidden;
-            overflow-y: auto; /* Allows subtle vertical scrolling on mobile */
-            -webkit-overflow-scrolling: touch;
+            overflow-x: clip; /* Prevents horizontal overflow without breaking vertical mobile scroll */
         }
 
         body {
+            margin: 0;
+            padding: 0;
             background-image: url("bgimg.jpg");
             background-size: cover;
-            background-position: center center;
+            background-position: center top;
             background-repeat: no-repeat;
             background-attachment: fixed;
 
-            /* 108dvh gives a slight, natural scroll range while fitting mobile browser bars */
-            min-height: 108dvh;
-
-            /* Position buttons in the lower-middle zone above the phone's bottom bar */
-            display: flex;
-            flex-direction: row;
-            justify-content: center;
-            align-items: flex-end;
-            gap: 14px;
-            padding: 20px 12px calc(15dvh + env(safe-area-inset-bottom));
-            box-sizing: border-box;
+            /* Gives native vertical scrollability on mobile phones */
+            min-height: 118vh;
+            position: relative;
         }
 
         /* Pinterest-vibey dark espresso brown aesthetic title */
         .title-wrap {
             position: fixed;
-            top: 13dvh;
+            top: 12vh;
             left: 50%;
             transform: translateX(-50%);
             z-index: 5;
@@ -61,30 +57,42 @@
             margin: 0;
             color: #2B170E;
             text-shadow: 
-                0 1px 12px rgba(255, 248, 240, 0.75),
-                0 2px 4px rgba(43, 23, 14, 0.18);
+                0 1px 12px rgba(255, 248, 240, 0.85),
+                0 2px 4px rgba(43, 23, 14, 0.22);
+        }
+
+        /* Dedicated dock container lifted safely above mobile bottom gesture bars */
+        .dock {
+            position: fixed;
+            bottom: calc(44px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            width: min(92vw, 310px);
         }
 
         /* Water-clear crystal glass buttons */
-        a {
-            position: relative;
-            z-index: 10;
+        .dock a {
             display: flex;
             align-items: center;
             justify-content: center;
-            flex: 0 1 84px;
+            flex: 1 1 0;
             aspect-ratio: 1 / 1;
-            background: transparent;
-            backdrop-filter: blur(4px) brightness(1.08) contrast(1.05);
-            -webkit-backdrop-filter: blur(4px) brightness(1.08) contrast(1.05);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(5px) brightness(1.08) contrast(1.05);
+            -webkit-backdrop-filter: blur(5px) brightness(1.08) contrast(1.05);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             box-shadow: 
-                inset 0 1px 1px rgba(255, 255, 255, 0.6),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.15),
-                0 6px 20px rgba(0, 0, 0, 0.2);
+                inset 0 1px 1px rgba(255, 255, 255, 0.7),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.2),
+                0 6px 20px rgba(0, 0, 0, 0.25);
             border-radius: 22px;
-            padding: 10px;
-            box-sizing: border-box;
+            padding: 12px;
             text-decoration: none;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
@@ -92,14 +100,14 @@
             transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
         }
 
-        a.tapped {
+        .dock a.tapped {
             transform: scale(0.86);
             box-shadow: 
                 inset 0 1px 2px rgba(255, 255, 255, 0.85),
                 0 2px 10px rgba(0, 0, 0, 0.15);
         }
 
-        a img {
+        .dock a img {
             width: 100%;
             height: 100%;
             object-fit: contain;
@@ -144,9 +152,11 @@
         <h1 class="aesthetic-text">make vaish happy</h1>
     </div>
 
-    <a href="#" data-img="kikat.png"><img src="kikat.png" alt="KitKat"></a>
-    <a href="#" data-img="rose.png"><img src="rose.png" alt="Rose"></a>
-    <a href="#" data-img="dietcoke.png"><img src="dietcoke.png" alt="Diet Coke"></a>
+    <div class="dock">
+        <a href="#" data-img="kikat.png"><img src="kikat.png" alt="KitKat"></a>
+        <a href="#" data-img="rose.png"><img src="rose.png" alt="Rose"></a>
+        <a href="#" data-img="dietcoke.png"><img src="dietcoke.png" alt="Diet Coke"></a>
+    </div>
 
     <script>
         const baseSound = document.getElementById('ring-sound');
@@ -170,7 +180,7 @@
             });
         }
 
-        document.querySelectorAll('a').forEach(button => {
+        document.querySelectorAll('.dock a').forEach(button => {
             button.addEventListener('pointerdown', () => {
                 button.classList.add('tapped');
             });
