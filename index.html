@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Vaish Happy</title>
+    
+    <!-- Pinterest aesthetic editorial serif font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-image: url("bgimg.jpg");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+
+            /* Bottom-center horizontal dock */
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 20px 12px 32px;
+            box-sizing: border-box;
+        }
+
+        /* Pinterest-vibey dark espresso brown aesthetic title */
+        .title-wrap {
+            position: fixed;
+            top: 14vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            text-align: center;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .aesthetic-text {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: clamp(2.4rem, 9vw, 3.6rem);
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin: 0;
+            color: #2B170E;
+            text-shadow: 
+                0 1px 12px rgba(255, 248, 240, 0.75),
+                0 2px 4px rgba(43, 23, 14, 0.18);
+        }
+
+        /* Water-clear crystal glass buttons with snappy tactile response */
+        a {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 1 84px;
+            aspect-ratio: 1 / 1;
+            background: transparent;
+            backdrop-filter: blur(4px) brightness(1.08) contrast(1.05);
+            -webkit-backdrop-filter: blur(4px) brightness(1.08) contrast(1.05);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.6),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.15),
+                0 6px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 22px;
+            padding: 10px;
+            box-sizing: border-box;
+            text-decoration: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        /* Immediate tactile pop when tapped */
+        a.tapped {
+            transform: scale(0.86);
+            box-shadow: 
+                inset 0 1px 2px rgba(255, 255, 255, 0.85),
+                0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        a img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+        }
+
+        /* Falling item styling */
+        .falling-item {
+            position: fixed;
+            top: -100px;
+            pointer-events: none;
+            z-index: 2;
+            will-change: transform, opacity;
+            animation: fall cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            12% {
+                opacity: 1;
+                transform: translateY(12vh) rotate(40deg) scale(1);
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(115vh) rotate(360deg) scale(0.95);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Replace "music.mp3" with your exact ring/sound filename -->
+    <audio id="ring-sound" src="finalboom.mp3" preload="auto"></audio>
+
+    <div class="title-wrap">
+        <h1 class="aesthetic-text">make vaish happy</h1>
+    </div>
+
+    <a href="#" data-img="kikat.png"><img src="kikat.png" alt="KitKat"></a>
+    <a href="#" data-img="rose.png"><img src="rose.png" alt="Rose"></a>
+    <a href="#" data-img="dietcoke.png"><img src="dietcoke.png" alt="Diet Coke"></a>
+
+    <script>
+        const baseSound = document.getElementById('ring-sound');
+        const itemEnergy = {};
+        let currentRing = null;
+
+        function playResponsiveRing() {
+            if (!baseSound) return;
+
+            // Stop any active ring cleanly without race conditions
+            if (currentRing) {
+                currentRing.pause();
+                currentRing.src = "";
+            }
+
+            // Create a fresh clone so rapid taps never stall or get silenced on mobile
+            const sound = baseSound.cloneNode();
+            sound.currentTime = 0;
+            currentRing = sound;
+
+            sound.play().catch(err => {
+                console.log("Audio blocked or file missing:", err);
+            });
+        }
+
+        document.querySelectorAll('a').forEach(button => {
+            // Instant press-down squish on finger touch
+            button.addEventListener('pointerdown', () => {
+                button.classList.add('tapped');
+            });
+
+            button.addEventListener('pointerup', () => {
+                button.classList.remove('tapped');
+            });
+
+            button.addEventListener('pointercancel', () => {
+                button.classList.remove('tapped');
+            });
+
+            // 'click' with touch-action: manipulation has zero 300ms delay AND unlocks mobile audio reliably
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                button.classList.remove('tapped');
+
+                playResponsiveRing();
+
+                const imgSrc = button.getAttribute('data-img');
+                triggerResponsiveBurst(imgSrc);
+            });
+        });
+
+        function triggerResponsiveBurst(imgSrc) {
+            if (!itemEnergy[imgSrc]) {
+                itemEnergy[imgSrc] = {
+                    boost: 0,
+                    active: false
+                };
+            }
+
+            itemEnergy[imgSrc].boost = Math.min(itemEnergy[imgSrc].boost + 1, 6);
+
+            const instantCount = 3 + Math.floor(itemEnergy[imgSrc].boost / 2);
+            for (let i = 0; i < instantCount; i++) {
+                setTimeout(() => {
+                    spawnItem(imgSrc, itemEnergy[imgSrc].boost);
+                }, i * 45);
+            }
+
+            if (!itemEnergy[imgSrc].active) {
+                itemEnergy[imgSrc].active = true;
+                runDecayingRain(imgSrc);
+            }
+        }
+
+        function runDecayingRain(imgSrc) {
+            const state = itemEnergy[imgSrc];
+
+            if (state.boost <= 0.15) {
+                state.boost = 0;
+                state.active = false;
+                return;
+            }
+
+            spawnItem(imgSrc, state.boost);
+
+            const nextDelay = Math.max(85, 420 - state.boost * 55);
+            state.boost *= 0.84;
+
+            setTimeout(() => runDecayingRain(imgSrc), nextDelay);
+        }
+
+        function spawnItem(imgSrc, boostLevel) {
+            const item = document.createElement('img');
+            item.src = imgSrc;
+            item.className = 'falling-item';
+
+            item.style.left = (4 + Math.random() * 84) + 'vw';
+
+            const size = 56 + Math.random() * 26;
+            item.style.width = size + 'px';
+            item.style.height = size + 'px';
+            item.style.objectFit = 'contain';
+
+            const baseDuration = Math.max(1.1, 2.8 - boostLevel * 0.28);
+            const duration = baseDuration * (0.88 + Math.random() * 0.24);
+            item.style.animationDuration = duration + 's';
+
+            document.body.appendChild(item);
+
+            setTimeout(() => {
+                item.remove();
+            }, duration * 1000);
+        }
+    </script>
+</body>
+</html>
+
+
