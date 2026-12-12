@@ -20,24 +20,85 @@
             padding: 0;
             width: 100%;
             background-color: #1c120d;
-            /* Explicitly allow vertical touch scrolling */
             overflow-x: hidden;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
 
-        /* Real flowing page wrapper taller than the phone screen so swipe-scrolling ALWAYS works */
+        /* Flowing page wrapper taller than phone screen so swipe-scrolling works smoothly */
         .page-canvas {
             position: relative;
             width: 100%;
-            height: 132vh; /* 32% taller than screen so you get smooth vertical scroll */
+            height: 132vh;
             background-image: url("bgimg.jpg");
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
+            transition: background-image 0.35s ease-in-out;
         }
 
-        /* Title sits inside the flowing canvas so it moves naturally as you scroll */
+        /* Top glassmorphic "select vaish" switcher pill */
+        .bg-switcher {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 248, 240, 0.22);
+            backdrop-filter: blur(8px) brightness(1.06);
+            -webkit-backdrop-filter: blur(8px) brightness(1.06);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.65),
+                0 4px 16px rgba(0, 0, 0, 0.16);
+            user-select: none;
+        }
+
+        .switcher-label {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #2B170E;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            text-shadow: 0 1px 6px rgba(255, 248, 240, 0.7);
+        }
+
+        .bg-btn {
+            border: 1px solid rgba(43, 23, 14, 0.22);
+            background: rgba(255, 255, 255, 0.25);
+            color: #2B170E;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .bg-btn.active {
+            background: #2B170E;
+            color: #FFF8F0;
+            border-color: #2B170E;
+            box-shadow: 0 2px 8px rgba(43, 23, 14, 0.35);
+            transform: scale(1.06);
+        }
+
+        /* Pinterest-vibey dark espresso brown aesthetic title */
         .title-wrap {
             position: absolute;
             top: 13vh;
@@ -63,7 +124,7 @@
                 0 2px 4px rgba(43, 23, 14, 0.22);
         }
 
-        /* Dock stays pinned comfortably above the Android gesture bar */
+        /* Dock stays pinned comfortably above the phone's bottom gesture bar */
         .dock {
             position: fixed;
             bottom: calc(36px + env(safe-area-inset-bottom));
@@ -150,7 +211,14 @@
 <body>
     <audio id="ring-sound" src="finalboom.mp3" preload="auto"></audio>
 
-    <div class="page-canvas">
+    <!-- Select Vaish background switcher (change "bgimg2.jpg" to your 2nd image filename) -->
+    <div class="bg-switcher">
+        <span class="switcher-label">select vaish</span>
+        <button type="button" class="bg-btn active" data-bg="bgimg.jpg">1</button>
+        <button type="button" class="bg-btn" data-bg="bgimg2.jpg">2</button>
+    </div>
+
+    <div class="page-canvas" id="page-canvas">
         <div class="title-wrap">
             <h1 class="aesthetic-text">make vaish happy</h1>
         </div>
@@ -164,8 +232,19 @@
 
     <script>
         const baseSound = document.getElementById('ring-sound');
+        const pageCanvas = document.getElementById('page-canvas');
         const itemEnergy = {};
         let currentRing = null;
+
+        // Background switcher logic
+        document.querySelectorAll('.bg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const selectedBg = btn.getAttribute('data-bg');
+                pageCanvas.style.backgroundImage = `url("${selectedBg}")`;
+            });
+        });
 
         function playResponsiveRing() {
             if (!baseSound) return;
